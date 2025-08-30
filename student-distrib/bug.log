@@ -1,0 +1,326 @@
+<------------------------------------------------------------------MP3.1 Bug Log------------------------------------------------------------------>
+<=========================================================>
+<=================>    BUG LOG HEADER   <=================>
+<=========================================================>
+Assignment:
+    MP3.1
+CheckPoint:
+    CP 1
+CreateTime:
+    2023.14.10
+
+
+<--------------------------------------------------------->
+                          BUG 1                          
+<--------------------------------------------------------->
+Time:
+    2023.15.10.
+Creator:
+    Lohit Muralidharan, Jay Nathan
+Description:
+    Wrong characters displayed after keypress.
+Solution:
+    Replace printf with putc.
+
+<--------------------------------------------------------->
+                          BUG 2                         
+<--------------------------------------------------------->
+Time:
+    2023.15.10.
+Creator:
+    Lohit Muralidharan, Jay Nathan
+Description:
+    Attempted to create my own masking system for PICs, but
+    this with a combination not putting the actual keyboard
+    handler caused a single character to print multiple times.
+Solution:
+    Use the master and slave masks already defined and properly 
+    initialize to values 0xFB and 0xFF respectively
+
+<--------------------------------------------------------->
+                          BUG 3                   
+<--------------------------------------------------------->
+Time:
+    2023.15.10.
+Creator:
+    Lohit Muralidharan, Jay Nathan
+Description:
+    We had an error when after booting our Linux image, we 
+    recieved a general protection error at the bottom.
+Solution:
+   Create a assembly linkage file that will push all registers
+   and call the associated C function for our interrupts
+   (keyboard and rtc)
+
+<--------------------------------------------------------->
+                          BUG 4                        
+<--------------------------------------------------------->
+Time:
+    2023.15.10.
+Creator:
+    Lohit Muralidharan, Jay Nathan
+Description:
+    We had an error that occured where some of the c functions
+    were "unrecognizable." 
+Solution:
+    Create a header file and place all the functions within it
+
+<--------------------------------------------------------->
+                          BUG 5                          
+<--------------------------------------------------------->
+Time:
+    2023.15.10
+Creator:
+    Abalus Awudu, Soumil Gupta
+Description:
+    Wasn't able to create page for both video memory and kernel. When doing "info mems," video memory page did not show up. 
+Solution:
+    Realized that the if-statements for the Page Directory for loop was having the video memory bits become overwritten by the else statement. 
+    The video memory was being set to not-present by the else statement. Made sure to combine all conditional blocks into if-ifelse-else structure. 
+
+
+<--------------------------------------------------------->
+                          BUG 6                          
+<--------------------------------------------------------->
+Time:
+    2023.15.10
+Creator:
+     Abalus Awudu, Soumil Gupta
+Description:
+    Was not able to get the video memory page into user mode. 
+Solution:
+    Realized that both the user mode bit in setting PT and PD had to be high to set user. 
+
+
+<--------------------------------------------------------->
+                          BUG 7                          
+<--------------------------------------------------------->
+Time:
+    2023.15.10
+Creator:
+    Abalus Awudu, Soumil Gupta
+Description:
+    After debugging the IDT and working on the paging, the paging code when tested, was causing a boot loop where 
+    the boot sequence was constantly restarting. 
+Solution:
+    Boot loop issues have to do with a problem with memory assignment, and so we realized we were incorrectly aligning 
+    our system with using the '.align 4' in our assembly code. Our fix was to move our paging-relevant assembly code to 
+    a new file, pageAsm.S, where the same code began working. 
+
+
+    
+
+<------------------------------------------------------------------MP3.2 Bug Log------------------------------------------------------------------>
+<=========================================================>
+<=================>    BUG LOG HEADER   <=================>
+<=========================================================>
+Assignment:
+    MP3
+CheckPoint:
+    CP2
+CreateTime:
+    2023.20.10
+
+<--------------------------------------------------------->
+                          BUG 1                          
+<--------------------------------------------------------->
+Time:
+    2022.21.10.
+Creator:
+    Jay Nathan.
+Description:
+    General Protection Error
+Solution:
+    Before running the rtc_init function I had disabled the keyboard.
+
+<--------------------------------------------------------->
+                          BUG 2                         
+<--------------------------------------------------------->
+Time:
+    2023.10.21
+Creator:
+    Abalus, Lohit
+Description:
+    When we terminal write to the screen the tab char wasn't being copied over
+Solution:
+    We pushed the number 9 into the keyboard buffer which represents the tab character, and in terminal write if a 9 is seen int the buf passed we will call the function 
+    tab_space();
+
+<--------------------------------------------------------->
+                          BUG 3                         
+<--------------------------------------------------------->
+Time:
+    2023.10.21
+Creator:
+    Lohit, Soumil
+Description:
+    When we ran our filesys test cases, we got a random general protection error for no reason at all
+Solution:
+    We forgot that disabling keyboard actually fixed this for RTC, and so we do it now
+
+<--------------------------------------------------------->
+                          BUG 4                          
+<--------------------------------------------------------->
+Time:
+    2023.22.10.
+Creator:
+    Soumil Gupta
+Description:
+    read_data() was not writing anything to the passed in buffer. When trying to print buffer to the screen, just space characters where present
+Solution:
+    Within the for loop the buffer was not actually able to save the character information, so writing a second character buffer and doing a memcpy 
+    allowed us to write to the actual buffer. 
+
+
+<--------------------------------------------------------->
+                          BUG 5                         
+<--------------------------------------------------------->
+Time:
+    2023.22.10.
+Creator:
+    Soumil Gupta
+Description:
+    Buffer was still empty sometimes when trying to read from a file. 
+Solution:
+    Realized that our code for copying our second temp char buffer to the actual buffer was not run 
+    before every possible time that you could return from the function. Also memcpy wasn't working so we wrote a manual copy for loop. 
+
+
+<--------------------------------------------------------->
+                          BUG 6                       
+<--------------------------------------------------------->
+Time:
+    2023.22.10.
+Creator:
+    Soumil Gupta
+Description:
+    When trying to read from a previously read file, we were reading from the top instead of where the previous read left off
+Solution:
+    Realized that the file getting re-opened in our test cases was resetting all the opened file info including the data for where we last read from
+
+
+<--------------------------------------------------------->
+                          BUG 7                   
+<--------------------------------------------------------->
+Time:
+    2023.22.10.
+Creator:
+    Soumil Gupta
+Description:
+    The data_block for a file we were reading from was off and as such, the buffer wasn't being filled by data_blocks for a file 
+Solution:
+    Upon running GDB, realized that there was an indexing issue where we needed to add +1 for where we were finding a block between 0 and D-1. 
+
+
+<------------------------------------------------------------------MP3.3 Bug Log------------------------------------------------------------------>
+
+<--------------------------------------------------------->
+                          BUG 1                 
+<--------------------------------------------------------->
+Time:
+    2023.02.11.
+Creator:
+    Lohit Muralidharan
+Description:
+    Our execute function was page faulting right before context switch
+Solution:
+    We used a wrong function in our read, write, open, and close function
+
+<--------------------------------------------------------->
+                          BUG 2                
+<--------------------------------------------------------->
+Time:
+    2023.02.11.
+Creator:
+    Jay Nathan
+Description:
+    When executing shell, it continously prints out ECE391OS> without stopping
+    
+Solution:
+    Our nybytes check was incorrect, the wrong number of bytes were being passed through.
+    
+<--------------------------------------------------------->
+                          BUG 3                
+<--------------------------------------------------------->
+Time:
+    2023.02.11.
+Creator:
+    Jay Nathan
+Description:
+    We encountered a pagfault when executing testprint.
+    
+Solution:
+    In our assembly linkage file, in syscalls_assembly.S, we had pushed all registers, which in turn pushed the eax registers.
+    This is bad because we want eax to be updated throughout the process. By popping it off, we won't be able to use it for iret.
+
+    
+<--------------------------------------------------------->
+                          BUG 4               
+<--------------------------------------------------------->
+Time:
+    2023.02.11.
+Creator:
+    Soumil Gupta
+Description:
+    When running 'ls' a Page Fault occurs when we try to read the first directory. 
+Solution:
+    I made a design choice later on where opening any file (rtc, file, dir, keyboard) would return the file descriptor (index in file descriptor array). 
+    However, part of my design in implementing the PCB in 3.2 meant that opening anything would technically use opening_file() in filesys.c. 
+    When going through ece391ls.c I realized that they do expect open() to return the fd and that I was returning -1 on failure and 0 on success when my open() 
+    in syscalls.c was calling opening_file() in filesys.c. Now, instead of returning 0 upon success, it returns the return value of opening_file() which is the fd
+    on success. 
+
+<------------------------------------------------------------------MP3.4 Bug Log------------------------------------------------------------------>
+
+<--------------------------------------------------------->
+                          BUG 1                 
+<--------------------------------------------------------->
+Time:
+    2023.02.11.
+Creator:
+    Lohit Muralidharan
+Description:
+    Our halt function was page faulting
+Solution:
+    We had to follow regular convention of assembly function in our halt_stack_return where we pushed ebp and moved esp into ebp, and then at the end we leave
+    and ret. The other issue that contributed to this was the fact that we did not bit shift by 12 in our paging code for execute
+
+<--------------------------------------------------------->
+                          BUG 2                 
+<--------------------------------------------------------->
+Time:
+    2023.02.11.
+Creator:
+    Lohit Muralidharan
+Description:
+    Our Syserr case was failing
+Solution:
+    We had to check our fd and see if they were valid for our open, close, read, and write
+
+<------------------------------------------------------------------MP3.5 Bug Log------------------------------------------------------------------>
+
+<--------------------------------------------------------->
+                          BUG 1                 
+<--------------------------------------------------------->
+Time:
+    2023.02.12.
+Creator:
+    Lohit Muralidharan
+Description:
+    Our Active process and PID array was not being updated
+Solution:
+    Our PID array has negative values meaning we cannot make the data type uint32_t. We had to change it to int32_t for it to work.
+
+<--------------------------------------------------------->
+                          BUG 2                 
+<--------------------------------------------------------->
+Time:
+    2023.02.12.
+Creator:
+    Lohit Muralidharan
+Description:
+    Our pingpong program was spazzing out by going all over the place
+Solution:
+    We had to make sure that the scheduler updates the PID and not the terminal switch code to remove the spazzing pingpong
+
+
